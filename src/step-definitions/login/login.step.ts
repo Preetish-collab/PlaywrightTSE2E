@@ -1,13 +1,14 @@
 import {Given,When,Then} from '@cucumber/cucumber'
 import {expect} from '@playwright/test';
-import{LoginPage} from "../pages/LoginPage";
-import{ConfigManager} from "../config/ConfigManager";
+import{LoginPage} from "../../pages/login/LoginPage";
+import{ConfigManager} from "../../config/ConfigManager";
 let loginPage: LoginPage;
 Given("User is on login page",async function()
 {
 await this.page.goto(ConfigManager.baseURL,{waitUntil:"commit",timeout:30000});
+
 this.loginPage= new LoginPage(this.page);
-await this.page.locator("input[placeholder='Username']").waitFor({state:"visible",timeout:10000});
+await this.page.locator("input[name='username']").waitFor({state: 'visible'});
 })
 When("User enters valid username and valid password",async function()
 {
