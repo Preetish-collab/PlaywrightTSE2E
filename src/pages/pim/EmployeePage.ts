@@ -1,4 +1,4 @@
-import {Page} from '@playwright/test';
+import {Page, expect} from '@playwright/test';
 import { BasePage } from '../BasePage';
 
 export class EmployeePage extends BasePage {
@@ -18,6 +18,22 @@ export class EmployeePage extends BasePage {
    private successToastMessage=this.page.locator(".oxd-toast--success");
    private employeeIdTextbox=this.page.locator('.oxd-input--active').nth(4);
    private personalDetailsEmployeeId=this.page.getByRole('textbox').nth(4);
+
+    private driversLicenseTextbox=this.page.locator('.oxd-input-group').filter({has:this.page.locator('label').filter({hasText:/^Driver's License Number$/})}).locator('input');
+    private licenseExpiryDateTextbox=this.page.locator('.oxd-input-group').filter({hasText:'License Expiry Date'}).locator('input');
+    private nationalityDropdown=this.page.locator(".oxd-select-text-input").first();
+    private maritalStatusDropdown=this.page.locator(".oxd-select-text-input").nth(1);
+    private dateOfBirthTextbox=this.page.locator('.oxd-input-group').filter({hasText:'Date of Birth'}).locator('input');
+    private personalDetailsSaveButton=this.page.getByRole('button',{name:'Save'}).first();
+    private bloodGroupDropdown=this.page.locator(".oxd-select-text-input").nth(2);
+    private customFieldsSaveButton=this.page.getByRole('button',{name:'Save'}).last();
+
+    private employeeIdSearchTextbox=this.page.locator('.oxd-input').nth(1);
+    private searchButton=this.page.getByRole('button',{name: 'Search'});
+
+
+
+
 
 
    async clickPIM(){
@@ -76,4 +92,60 @@ export class EmployeePage extends BasePage {
     async waitForFirstNameField(){
         await this.firstNameTextbox.waitFor({state:"visible"});
     }
+    async enterDriversLicenseNumber(value: string){
+        await this.page.waitForURL(/\/pim\/viewPersonalDetails\/empNumber\//);
+        await this.page.waitForLoadState('networkidle');
+        await this.driversLicenseTextbox.waitFor({state:'visible'});
+        await this.driversLicenseTextbox.fill(value);
+        await expect(this.driversLicenseTextbox).toHaveValue(value);
+    }
+    async enterLicenseExpiryDate(value: string){
+        await this.page.waitForURL(/\/pim\/viewPersonalDetails\/empNumber\//);
+        await this.licenseExpiryDateTextbox.waitFor({state:'visible'});
+        await this.licenseExpiryDateTextbox.fill(value);
+    }
+    async enterDateOfBirth(value: string){
+        await this.dateOfBirthTextbox.waitFor({state:'visible'});
+        await this.dateOfBirthTextbox.fill(value);
+    }
+    async selectNationality(value: string){
+        await this.nationalityDropdown.click();
+        await this.page.getByRole('option',{name: value}).click();
+    }
+     async selectMaritalStatus(value: string){
+        await this.maritalStatusDropdown.click();
+        await this.page.getByRole('option',{name: value}).click();
+    }
+    async selectGender(gender: string){
+        const value=gender.toLowerCase()==="male"?"1":"2";
+        await this.page.locator(`input[type="radio"][value="${value}"]`).click({force: true});
+
+    }
+    async selectBloodGroup(value: string){
+        await this.bloodGroupDropdown.click();
+         await this.page.getByRole('option',{name: value, exact: true}).click(); 
+    }
+    async clickPersonalSave(){
+        await this.personalDetailsSaveButton.click();
+
+    }
+    async clickCustomSave(){
+        await this.customFieldsSaveButton.click();
+    }
+    async enterEmployeeIdForSearch(employeeId: string){
+        await this.employeeIdSearchTextbox.fill(employeeId);
+    }
+   async clickSearch(){
+        await this.searchButton.click();
+    }
+   async getSearchResultEmployeeId(employeeId: string): Promise<string>{
+       const searchResultEmployeeId = this.page.locator('.oxd-table-card')
+           .filter({hasText: employeeId})
+           .first()
+           .locator('.oxd-table-cell')
+           .nth(1);
+       await searchResultEmployeeId.waitFor({state:'visible'});
+       return(await searchResultEmployeeId.textContent())?.trim() ??"";
+    }
+
 }

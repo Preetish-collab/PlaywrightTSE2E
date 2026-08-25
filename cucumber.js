@@ -11,7 +11,7 @@ module.exports = {
             "ts-node/register"
         ],
         format: [
-            "progress-bar"
+            "pretty"
         ]
     }
 };
